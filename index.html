@@ -228,28 +228,55 @@ function getEmbed(u) {
   return m ? 'https://youtube-nocookie.com' + m[1] + '?autoplay=1' : u;
 }
 
-function search(mode) {
+function search(mode) {function search(mode) {
   const q = document.getElementById('qInp').value.trim();
-  if (!q && mode === 'web') return tip('खोजने के लिए कुछ लिखें या माइक से बोलें।');
+  if (!q && mode !== 'web') return tip('खोजने के लिए कुछ लिखें या माइक से बोलें!');
+
+  // 1. सीधा YouTube वीडियो लिंक पेस्ट करने पर अंदर ही प्लेयर में चलाएं
   const emb = getEmbed(q);
-  if (emb !== q && q) return openSite('▶️ वीडियो प्लेयर', emb);
+  if (emb !== q && q) {
+    return openSite('🎬 वीडियो प्लेयर', emb);
+  }
+
+  // 2. सीधे वेबसाइट का नाम लिखने पर (जैसे upbhulekh.gov.in)
   if (q.startsWith('http') || (q.includes('.') && !q.includes(' '))) {
     return openSite('🌐 ' + q, q.startsWith('http') ? q : 'https://' + q);
   }
-  const base = mode === 'video' ? 'https://bing.com' : 'https://bing.com';
-  openSite((mode === 'video' ? '▶️ वीडियो: ' : '🔍 खोज: ') + (q || 'हिंदी वीडियो'), base + encodeURIComponent(q || 'हिंदी समाचार'));
+
+  // 3. वीडियो मोड: सीधे YouTube पर वीडियो खोजें
+  if (mode === 'video') {
+    const ytSearch = 'https://youtube.com' + encodeURIComponent(q || 'हिंदी समाचार');
+    return openSite('🎬 YouTube: ' + (q || 'वीडियो'), ytSearch);
+  }
+
+  // 4. वेब मोड: सीधे Google पर खोजें
+  const googleSearch = 'https://google.com' + encodeURIComponent(q || 'UP Bhulekh');
+  openSite('🔍 Google: ' + (q || 'खोज'), googleSearch);
 }
 
 function openSite(title, url) {
   const finalUrl = getEmbed(url.startsWith('http') ? url : 'https://' + url);
-  curUrl = finalUrl;
-  document.getElementById('vTitle').innerText = title;
-  document.getElementById('frame').src = finalUrl;
-  document.getElementById('viewer').classList.add('show');
-  document.getElementById('viewer').scrollIntoView({ behavior: 'smooth' });
-}
+  urUrl = finalUrl;
 
-function closeViewer() {
+  // केवल सीधे चलने वाले YouTube वीडियो ही पेज के डिब्बे (iframe) में खुलेंगे
+  if (finalUrl.includes('https://youtube-nocookie.com')) {
+    document.getElementById('vTitle').innerText = title;
+    document.getElementById('frame').src = finalUrl;
+    document.getElementById('viewer').classList.add('show');
+    document.getElementById('viewer').scrollIntoView({ behavior: 'smooth' });
+  } else {
+    // Google सर्च, YouTube सर्च और UP भू-नक्शा बिना ब्लॉक हुए नए टैब में खुलेंगे
+    const a = document.createElement('a');
+    a.href = finalUrl;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    tip('↗️ ' + title + ' खुल रहा है...');
+  }
+}
+ unction closeViewer() {
   document.getElementById('viewer').classList.remove('show');
   document.getElementById('frame').src = 'about:blank';
 }
