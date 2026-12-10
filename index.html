@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>कृष्णा स्मार्ट AI + लाइव कोडिंग टर्मिनल</title>
+<style id="baseCss">
+  :root { --bg:#070b09; --panel:#0e1612; --text:#00ff66; --border:#1a422e; --accent:#00cc52; --danger:#ff4444; --muted:#7ab893; }
+  body.amber { --bg:#120d05; --panel:#1f1608; --text:#ffb000; --border:#593d0b; --accent:#ff9500; }
+  body.blue { --bg:#06101a; --panel:#0d1e30; --text:#38bdf8; --border:#1e4976; --accent:#0284c7; }
+  body.light { --bg:#f4f7f5; --panel:#ffffff; --text:#111827; --border:#cbd5e1; --accent:#16a34a; }
+  * { box-sizing:border-box; font-family:'Courier New',monospace; }
+  body { margin:0; background:var(--bg); color:var(--text); font-size:15px; }
+  button, input, select, textarea { background:var(--panel); color:var(--text); border:1px solid var(--border); padding:8px 10px; border-radius:6px; font-size:inherit; }
+  button { cursor:pointer; font-weight:bold; }
+  button:hover { background:var(--border); }
+  #loginScreen { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; text-align:center; }
+  .box { background:var(--panel); border:1px solid var(--accent); border-radius:10px; padding:22px; width:100%; max-width:380px; }
+  #appScreen { display:none; flex-direction:column; height:100vh; }
+  header { display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center; padding:8px 12px; background:var(--panel); border-bottom:1px solid var(--border); }
+  .btn-group { display:flex; flex-wrap:wrap; gap:5px; }
+  #customHtmlBox { display:none; padding:8px 12px; background:var(--panel); border-bottom:1px solid var(--border); }
+  #workspace { display:flex; flex:1; overflow:hidden; }
+  #terminalPane { display:flex; flex-direction:column; flex:1; border-right:1px solid var(--border); }
+  #webPane { display:flex; flex-direction:column; flex:1.1; background:var(--bg); }
+  @media(max-width:768px){ #workspace{flex-direction:column;} #terminalPane{border-right:none;border-bottom:2px solid var(--border);flex:0.95;} #webPane{flex:1.05;} }
+  .web-toolbar { display:flex; flex-wrap:wrap; gap:5px; padding:6px; background:var(--panel); border-bottom:1px solid var(--border); }
+  .web-toolbar input { flex:1; }
+  #webFrame { flex:1; width:100%; border:none; background:#fff; }
+  #terminalOutput { flex:1; overflow-y:auto; padding:12px; white-space:pre-wrap; line-height:1.5; }
+  .card { border:1px solid var(--accent); padding:10px; margin:8px 0; border-radius:8px; background:rgba(0,204,82,0.08); }
+  .card img { max-width:160px; display:block; margin-top:8px; border-radius:4px; }
+  .web-btn { margin-top:8px; background:var(--accent); color:#000; border:none; padding:6px 10px; border-radius:5px; }
+  .input-bar { display:flex; gap:6px; padding:8px; background:var(--panel); border-top:1px solid var(--border); }
+  .input-bar input { flex:1; }
+  .modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); align-items:center; justify-content:center; padding:14px; z-index:50; }
+  .modal-content { background:var(--panel); border:1px solid var(--accent); border-radius:10px; padding:16px; width:100%; max-width:540px; max-height:90vh; overflow-y:auto; }
+  .field { margin-bottom:10px; display:flex; flex-direction:column; gap:5px; }
+  .tabs { display:flex; gap:6px; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:8px; flex-wrap:wrap; }
+  .tab-pane { display:none; }
+  .tab-pane.active { display:block; }
+</style>
+<style id="customCssTag"></style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="box">
+    <h3>🛡 कृष्णा स्मार्ट AI वॉल्ट</h3>
+    <p style="color:var(--muted);font-size:0.9em;">प्रवेश कोड डालें (2026 या Krishna 2026)</p>
+    <div class="field">
+      <input type="text" id="pinInput" placeholder="2026 लिखें..." onkeydown="if(event.key==='Enter') doLogin()">
+    </div>
+    <button onclick="doLogin()" style="width:100%;border-color:var(--accent)">🔓 अंदर जाएं</button>
+    <p id="errMsg" style="color:var(--danger);font-size:0.9em;"></p>
+  </div>
+</div>
+
+<div id="appScreen">
+  <header>
+    <div><strong>🛡 कृष्णा AI</strong> <small id="timerTxt">[180s]</small></div>
+    <div class="btn-group">
+      <button onclick="toggleWeb()">🌐 विंडो</button>
+      <button onclick="openPhoto()">📷 फोटो</button>
+      <button onclick="openCodeEditor()" style="border-color:var(--accent)">💻 कोडिंग+</button>
+      <button onclick="openModal('setModal')">⚙ थीम</button>
+      <button onclick="doLock()" style="color:var(--danger)">🚨 लॉक</button>
+    </div>
+    <div class="btn-group" id="customBar"></div>
+  </header>
+
+  <div id="customHtmlBox"></div>
+
+  <div id="workspace">
+    <div id="terminalPane">
+      <div id="terminalOutput"></div>
+      <div class="input-bar">
+        <input type="text" id="cmdInput" placeholder="सवाल खोजें या 'save शीर्षक | बात' लिखें..." onkeydown="if(event.key==='Enter') runCmd()">
+        <button onclick="runCmd()">खोजें</button>
+      </div>
+    </div>
+    <div id="webPane">
+      <div class="web-toolbar">
+        <button onclick="goSite('https://upbhulekh.gov.in')">भूलेख UP</button>
+        <button onclick="goSite('https://upbhunaksha.gov.in')">भूनक्शा</button>
+        <button onclick="goSite('https://igrsup.gov.in')">IGRS</button>
+        <button onclick="goSite('https://wikipedia.org')">विकिपीडिया</button>
+      </div>
+      <div class="web-toolbar">
+        <input type="text" id="urlBar" placeholder="वेबसाइट लिंक...">
+        <button onclick="goSite(document.getElementById('urlBar').value)">खोलें</button>
+      </div>
+      <iframe id="webFrame" src="https://wikipedia.org"></iframe>
+    </div>
+  </div>
+</div>
+
+<!-- लाइव कोडिंग और नया ऑप्शन जोड़ने का मोडल -->
+<div class="modal" id="codeModal">
+  <div class="modal-content">
+    <h3>💻 लाइव कोडिंग और नया ऑप्शन एडिटर</h3>
+    <div class="tabs">
+      <button onclick="showTab('tBtn')">➕ नया बटन</button>
+      <button onclick="showTab('tHtml')">🧩 HTML जोड़ें</button>
+      <button onclick="showTab('tCode')">⚡ CSS / JS कोड</button>
+    </div>
+
+    <div id="tBtn" class="tab-pane active">
+      <div class="field"><label>नए बटन का नाम:</label><input type="text" id="bName" placeholder="जैसे: खतौनी या मेरा पोर्टल"></div>
+      <div class="field">
+        <label>बटन दबाने पर क्या हो?</label>
+        <select id="bType">
+          <option value="url">वेबसाइट विंडो में खुले (लिंक डालें)</option>
+          <option value="cmd">सर्च बॉक्स में आदेश/सवाल चले</option>
+          <option value="js">कस्टम JavaScript कोड चले</option>
+        </select>
+      </div>
+      <div class="field"><label>लिंक, आदेश या JS कोड:</label><textarea id="bAct" rows="3" placeholder="https://... या कोई आदेश"></textarea></div>
+      <div class="btn-group">
+        <button onclick="addBtn()">✔ बटन जोड़ें</button>
+        <button onclick="clearBtns()" style="color:var(--danger)">🗑 सभी बटन हटाएं</button>
+      </div>
+    </div>
+
+    <div id="tHtml" class="tab-pane">
+      <div class="field">
+        <label>यहाँ कोई भी HTML कोडिंग पेस्ट करें (हेडर के नीचे दिखेगा):</label>
+        <textarea id="htmlCodeInput" rows="6" placeholder="<div>यहाँ नया HTML टूल, लिंक या कैलकुलेटर पेस्ट करें...</div>"></textarea>
+      </div>
+      <button onclick="saveHtmlCode()">✔ HTML सेव व लागू करें</button>
+    </div>
+
+    <div id="tCode" class="tab-pane">
+      <div class="field"><label>कस्टम CSS (रंग/डिज़ाइन बदलने के लिए):</label><textarea id="cssCodeInput" rows="4" placeholder="body { font-size: 17px; }"></textarea></div>
+      <div class="field"><label>कस्टम JavaScript (नया फ़ंक्शन जोड़ने के लिए):</label><textarea id="jsCodeInput" rows="5" placeholder="// यहाँ अपना JS कोड पेस्ट करें"></textarea></div>
+      <button onclick="saveCssJs()">✔ CSS / JS सेव करें</button>
+    </div>
+
+    <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
+      <button onclick="closeModal('codeModal')">✖ बंद करें</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="photoModal"><div class="modal-content">
+  <h3>📷 फोटो जोड़ें</h3>
+  <div class="field"><select id="photoSel"></select></div>
+  <div class="field"><input type="file" id="photoFile" accept="image/*"></div>
+  <button onclick="savePhoto()">✔ सेव</button> <button onclick="closeModal('photoModal')">✖ बंद</button>
+</div></div>
+
+<div class="modal" id="setModal"><div class="modal-content">
+  <h3>⚙ थीम व बैकअप</h3>
+  <div class="field"><select onchange="document.body.className=this.value">
+    <option value="">हरा (Default)</option><option value="amber">गोल्डन</option><option value="blue">नीला</option><option value="light">सफेद</option>
+  </select></div>
+  <button onclick="exportTxt()">📥 .txt डाउनलोड</button>
+  <button onclick="document.getElementById('terminalOutput').innerHTML=''">🧹 साफ़ करें</button>
+  <button onclick="closeModal('setModal')">✖ बंद</button>
+</div></div>
+
+<script>
+const PINS = ['2026', 'Krishna 2026', 'krishna 2026', 'कृष्णा 2026', 'कृष्णा'];
+let isOpen = false, idle = 0;
+let recs = JSON.parse(localStorage.getItem('k_recs_v5') || '[]');
+let btns = JSON.parse(localStorage.getItem('k_btns_v5') || '[]');
+
+function doLogin() {
+  const val = document.getElementById('pinInput').value.trim();
+  if (PINS.includes(val)) {
+    isOpen = true; idle = 0;
+    document.getElementById('pinInput').value = '';
+    document.getElementById('errMsg').textContent = '';
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('appScreen').style.display = 'flex';
+    renderBtns();
+    loadAllCustomCode();
+    if (!document.getElementById('terminalOutput').innerHTML) {
+      addCard('सिस्टम तैयार', 'ऊपर "💻 कोडिंग+" बटन दबाकर आप कभी भी नए बटन, HTML या JS कोडिंग जोड़ सकते हैं।\n\nकमांड्स:\n• कोई भी विषय लिखकर खोजें\n• save शीर्षक | विवरण\n• list (सभी सेव रिकॉर्ड देखें)\n• del 1 (रिकॉर्ड हटाएं)');
+    }
+  } else {function doLock() {
+  isOpen = false;
+  document.getElementById('appScreen').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+
+setInterval(function() {
+  if (!isOpen) return;
+  idle++;
+  document.getElementById('timerTxt').textContent = '[' + (180 - idle) + 's]';
+  if (idle >= 180) doLock();
+}, 1000);
+
+document.addEventListener('click', function() { if (isOpen) idle = 0; });
+document.addEventListener('visibilitychange', function() { if (document.hidden && isOpen) doLock(); });
+
+function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+function toggleWeb() {
+  const p = document.getElementById('webPane');
+  p.style.display = (p.style.display === 'none') ? 'flex' : 'none';
+}
+function goSite(u) {
+  if (!u) return;
+  if (!u.startsWith('http')) u = 'https://' + u;
+  document.getElementById('webPane').style.display = 'flex';
+  document.getElementById('urlBar').value = u;
+  document.getElementById('webFrame').src = u;
+}
+
+function openCodeEditor() {
+  const p = prompt('कोडिंग एडिटर खोलने के लिए पिन (2026) डालें:');
+  if (PINS.includes((p || '').trim())) {
+    openModal('codeModal');
+  } else if (p !== null) {
+    alert('❌ गलत पिन!');
+  }
+}
+
+function showTab(id) {
+  document.querySelectorAll('.tab-pane').forEach(function(el) { el.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+}
+
+function addBtn() {
+  const n = document.getElementById('bName').value.trim();
+  const t = document.getElementById('bType').value;
+  const a = document.getElementById('bAct').value.trim();
+  if (!n || !a) { alert('बटन का नाम और एक्शन दोनों लिखें।'); return; }
+  btns.push({ n: n, t: t, a: a });
+  localStorage.setItem('k_btns_v5', JSON.stringify(btns));
+  renderBtns();
+  document.getElementById('bName').value = '';
+  document.getElementById('bAct').value = '';
+  alert('✅ नया बटन जुड़ गया है!');
+}
+
+function clearBtns() {
+  btns = [];
+  localStorage.removeItem('k_btns_v5');
+  renderBtns();
+}
+
+function renderBtns() {
+  const bar = document.getElementById('customBar');
+  bar.innerHTML = '';
+  btns.forEach(function(b) {
+    const btn = document.createElement('button');
+    btn.textContent = b.n;
+    btn.style.borderColor = 'var(--accent)';
+    btn.onclick = function() {
+      if (b.t === 'url') goSite(b.a);
+      else if (b.t === 'cmd') { document.getElementById('cmdInput').value = b.a; runCmd(); }
+      else if (b.t === 'js') { try { new Function(b.a)(); } catch (e) { alert('JS त्रुटि: ' + e.message); } }
+    };
+    bar.appendChild(btn);
+  });
+}
+
+function saveHtmlCode() {
+  const h = document.getElementById('htmlCodeInput').value;
+  localStorage.setItem('k_html_v5', h);
+  applyHtmlCode(h);
+  alert('✅ HTML कोडिंग लागू हो गई है!');
+}
+
+function applyHtmlCode(h) {
+  const box = document.getElementById('customHtmlBox');
+  if (h && h.trim()) {
+    box.innerHTML = h;
+    box.style.display = 'block';
+  } else {
+    box.innerHTML = '';
+    box.style.display = 'none';
+  }
+}
+
+function saveCssJs() {
+  const css = document.getElementById('cssCodeInput').value;
+  const js = document.getElementById('jsCodeInput').value;
+  localStorage.setItem('k_cssjs_v5', JSON.stringify({ css: css, js: js }));
+  applyCssJs(css, js);
+  alert('✅ CSS / JS कोड लागू हो गया है!');
+}
+
+function applyCssJs(css, js) {
+  document.getElementById('customCssTag').textContent = css || '';
+  if (js) { try { new Function(js)(); } catch (e) { console.error(e); } }
+}
+
+function loadAllCustomCode() {
+  const h = localStorage.getItem('k_html_v5') || '';
+  document.getElementById('htmlCodeInput').value = h;
+  applyHtmlCode(h);
+  const cj = JSON.parse(localStorage.getItem('k_cssjs_v5') || '{}');
+  document.getElementById('cssCodeInput').value = cj.css || '';
+  document.getElementById('jsCodeInput').value = cj.js || '';
+  applyCssJs(cj.css, cj.js);
+}
+
+function addCard(title, text, img, searchUrl) {
+  const out = document.getElementById('terminalOutput');
+  const div = document.createElement('div');
+  div.className = 'card';
+  const b = document.createElement('strong');
+  b.textContent = '[' + title + ']';
+  const p = document.createElement('div');
+  p.textContent = text;
+  div.appendChild(b);
+  div.appendChild(p);
+  if (img) {
+    const im = document.createElement('img');
+    im.src = img;
+    div.appendChild(im);
+  }
+  if (searchUrl) {
+    const btn = document.createElement('button');
+    btn.className = 'web-btn';
+    btn.textContent = '🌐 पूरी जानकारी विंडो में खोलें';
+    btn.onclick = function() { goSite(searchUrl); };
+    div.appendChild(btn);
+  }
+  out.appendChild(div);
+  out.scrollTop = out.scrollHeight;
+}
+
+async function runCmd() {
+  const inp = document.getElementById('cmdInput');
+  const q = inp.value.trim();
+  if (!q) return;
+  inp.value = '';
+  addCard('आप', q);
+  const low = q.toLowerCase();
+
+  if (low === 'lock') { doLock(); return; }
+  if (low === 'list') {
+    if (!recs.length) { addCard('सूचना', 'अभी कोई रिकॉर्ड सेव नहीं है।'); return; }
+    recs.forEach(function(r, i) { addCard('#' + (i + 1) + ' ' + r.t, r.b + ' (' + r.d + ')', r.p); });
+    return;
+  }
+  if (low.startsWith('save ')) {
+    const parts = q.slice(5).split('|');
+    const t = (parts[0] || 'नोट').trim();
+    const b = (parts[1] || parts[0] || '').trim();
+    recs.push({ t: t, b: b, d: new Date().toLocaleString('hi-IN'), p: '' });
+    localStorage.setItem('k_recs_v5', JSON.stringify(recs));
+    addCard('सेव हो गया', '"' + t + '" सुरक्षित सेव कर दिया गया है।');
+    return;
+  }
+  if (low.startsWith('del ')) {
+    const idx = parseInt(q.slice(4), 10) - 1;
+    if (recs[idx]) {
+      const rem = recs.splice(idx, 1)[0];
+      localStorage.setItem('k_recs_v5', JSON.stringify(recs));
+      addCard('हटाया गया', '"' + rem.t + '" हटा दिया गया।');
+    }
+    return;
+  }
+
+  const found = recs.filter(function(r) {
+    return r.t.toLowerCase().includes(low) || r.b.toLowerCase().includes(low);
+  });
+  if (found.length) {
+    found.forEach(function(f) { addCard('📁 आपका सेव रिकॉर्ड: ' + f.t, f.b, f.p); });
+  }
+
+  const wikiPageUrl = 'https://wikipedia.org' + encodeURIComponent(q);
+  try {
+    const apiUrl = 'https://wikipedia.org' + encodeURIComponent(q) + '&format=json&origin=*';
+    const res = await fetch(apiUrl);
+    if (res.ok) {
+      const data = await res.json();
+      if (data.query && data.query.search && data.query.search.length > 0) {
+        const top = data.query.search[0];
+        const cleanText = top.snippet.replace(/<[^>]*>?/gm, '');
+        const exactUrl = 'https://wikipedia.org' + encodeURIComponent(top.title);
+        addCard('AI उत्तर (' + top.title + ')', cleanText + '...', '', exactUrl);
+        goSite(exactUrl);
+        return;
+      }
+    }
+    addCard('वेब खोज', '"' + q + '" के लिए नीचे बटन दबाएं:', '', wikiPageUrl);
+    goSite(wikiPageUrl);
+  } catch (e) {
+    addCard('वेब विंडो', 'जानकारी विंडो में लोड की जा रही है:', '', wikiPageUrl);
+    goSite(wikiPageUrl);
+  }
+}
+
+function openPhoto() {
+  if (!recs.length) { alert('पहले save कमांड से एक रिकॉर्ड बनाएं।'); return; }
+  const sel = document.getElementById('photoSel');
+  sel.innerHTML = '';
+  recs.forEach(function(r, i) {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = '#' + (i + 1) + ' ' + r.t;
+    sel.appendChild(opt);
+  });
+  openModal('photoModal');
+}
+
+function savePhoto() {
+  const idx = document.getElementById('photoSel').value;
+  const file = document.getElementById('photoFile').files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    recs[idx].p = e.target.result;
+    localStorage.setItem('k_recs_v5', JSON.stringify(recs));
+    closeModal('photoModal');
+    addCard('फोटो सेव', 'रिकॉर्ड में फोटो जोड़ दी गई है।');
+  };
+  reader.readAsDataURL(file);
+}
+
+function exportTxt() {
+  if (!recs.length) return;
+  const txt = recs.map(function(r, i) { return '#' + (i + 1) + ' ' + r.t + '\n' + r.b; }).join('\n---\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' }));
+  a.download = 'notes.txt';
+  a.click();
+}
+</script>
+</body></html>
