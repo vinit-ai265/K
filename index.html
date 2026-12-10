@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>मेरा निजी भूलेख और सर्च पोर्टल</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --accent: #2563eb;
+      --border: #334155;
+    }
+    body.theme-white {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --accent: #2563eb;
+      --border: #cbd5e1;
+    }
+    body.theme-green {
+      --bg: #064e3b;
+      --card: #065f46;
+      --text: #ecfdf5;
+      --accent: #10b981;
+      --border: #047857;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background-color: var(--bg);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      padding: 12px;
+      transition: 0.3s;
+    }
+    .hide { display: none !important; }
+    .show { display: block !important; }
+
+    #lockBox {
+      max-width: 380px; margin: 70px auto; background: var(--card);
+      padding: 25px; border-radius: 16px; text-align: center;
+      border: 1px solid var(--border); box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    #lockBox h2 { margin-bottom: 10px; color: #38bdf8; }
+    input, textarea, select {
+      width: 100%; padding: 11px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: rgba(15, 23, 42, 0.85);
+      color: #fff; font-size: 15px; outline: none; margin-bottom: 10px;
+    }
+    button {
+      cursor: pointer; border: none; border-radius: 10px;
+      padding: 10px 14px; font-size: 14px; font-weight: 600; transition: 0.2s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; width: 100%; }
+    #err { color: #f87171; margin-top: 8px; font-size: 14px; }
+
+    #app { max-width: 850px; margin: 0 auto; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card); padding: 12px 16px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 12px; position: relative;
+    }
+    .logo-title { font-size: 18px; font-weight: 800; letter-spacing: 2px; color: #38bdf8; }
+    .menu-btn { background: var(--accent); color: #fff; padding: 6px 12px; font-size: 18px; }
+    #menu {
+      display: none; position: absolute; right: 12px; top: 54px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px; z-index: 100; width: 220px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+    #menu button {
+      width: 100%; text-align: left; background: transparent;
+      color: var(--text); padding: 10px; border-radius: 8px; margin-bottom: 4px;
+    }
+    #menu button:hover { background: var(--accent); color: #fff; }
+
+    #msg { text-align: center; color: #38bdf8; font-size: 14px; min-height: 22px; margin-bottom: 6px; font-weight: 600; }
+
+    .search-card {
+      background: var(--card); padding: 14px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 12px;
+    }
+    .s-row { display: flex; gap: 6px; }
+    .s-row input { margin-bottom: 0; }
+    #micBtn { background: #334155; color: #fff; padding: 0 14px; }
+    #micBtn.on { background: #ef4444; }
+    .s-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .btn-search { background: #2563eb; color: #fff; }
+    .btn-vid { background: #dc2626; color: #fff; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .chip {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 12px; border-radius: 20px; font-size: 13px; flex: 1 1 auto; text-align: center;
+    }
+    .chip:hover { background: var(--accent); color: #fff; }
+
+    .panel {
+      display: none; background: var(--card); padding: 16px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .p-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .btn-x { background: #ef4444; color: #fff; padding: 4px 10px; }
+
+    #viewer {
+      display: none; background: var(--card); border-radius: 14px;
+      overflow: hidden; border: 2px solid var(--accent); margin-bottom: 14px;
+    }
+    .v-head { background: var(--accent); color: #fff; padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; }
+    iframe { width: 100%; height: 300px; border: none; background: #000; }
+
+    .saved-item {
+      background: rgba(15, 23, 42, 0.5); padding: 10px; border-radius: 10px;
+      margin-top: 8px; display: flex; justify-content: space-between; align-items: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. लॉगिन बॉक्स -->
+  <div id="lockBox">
+    <h2>🔒 निजी पोर्टल लॉक</h2>
+    <p style="font-size:13px; margin-bottom:12px; opacity:0.8;">पासवर्ड डालें: कृष्णा या 1234</p>
+    <input type="password" id="passInp" placeholder="पासवर्ड डालें..." />
+    <button class="btn-primary" onclick="login()">🔓 लॉगिन करें</button>
+    <div id="err"></div>
+  </div>
+
+  <!-- 2. मुख्य पोर्टल -->
+  <div id="app" class="hide">
+    <div class="topbar">
+      <div class="logo-title">भू ले ख पो र्ट ल</div>
+      <button class="menu-btn" onclick="toggleMenu(event)">⋮</button>
+      <div id="menu">
+        <button onclick="togglePanel('bhulekhPanel')">📄 भूलेख जानकारी भरें</button>
+        <button onclick="togglePanel('setPanel')">⚙ सेटिंग (थीम व कोड)</button>
+        <button onclick="logout()" style="color:#f87171;">🔒 पोर्टल लॉक करें</button>
+      </div>
+    </div>
+
+    <div id="msg"></div>
+
+    <!-- सर्च बॉक्स -->
+    <div class="search-card">
+      <div class="s-row">
+        <input type="text" id="qInp" placeholder="Google पर खोजें या YouTube लिंक डालें..." />
+        <button id="micBtn" onclick="voiceSearch()">🎤</button>
+      </div>
+      <div class="s-actions">
+        <button class="btn-search" onclick="search('web')">🔍 Google खोजें</button>
+        <button class="btn-vid" onclick="search('video')">▶ वीडियो खोजें</button>
+      </div>
+    </div>
+
+    <!-- मुख्य बटन -->
+    <div class="chips">
+      <button class="chip" onclick="togglePanel('bhulekhPanel')">📝 भूलेख जानकारी भरें</button>
+      <button class="chip" onclick="openSite('UP भूलेख', 'https://upbhulekh.gov.in')">🌐 UP भूलेख</button>
+      <button class="chip" onclick="openSite('UP भू-नक्शा', 'https://upbhunaksha.gov.in')">🗺 भू-नक्शा</button>
+      <button class="chip" onclick="openSite('YouTube', 'https://youtube.com')">🎬 YouTube</button>
+    </div>
+
+    <!-- वीडियो प्लेयर (केवल YouTube वीडियो लिंक के लिए) -->
+    <div id="viewer">
+      <div class="v-head">
+        <span id="vTitle">🎬 वीडियो प्लेयर</span>
+        <div>
+          <button onclick="reloadFrame()" style="background:#334155; color:#fff; padding:4px 8px; margin-right:4px;">🔄</button>
+          <button class="btn-x" onclick="closeViewer()">✖</button>
+        </div>
+      </div>
+      <iframe id="frame" allowfullscreen></iframe>
+    </div>
+
+    <!-- पैनल 1: भूलेख जानकारी भरें -->
+    <div id="bhulekhPanel" class="panel">
+      <div class="p-head">
+        <h3>📄 भूलेख जानकारी भरें</h3>
+        <button class="btn-x" onclick="togglePanel('bhulekhPanel')">✖</button>
+      </div>
+      <input type="text" id="bDist" placeholder="जनपद (District)" />
+      <input type="text" id="bTeh" placeholder="तहसील (Tehsil)" />
+      <input type="text" id="bVill" placeholder="ग्राम / गाँव का नाम" />
+      <input type="text" id="bKhata" placeholder="खसरा / गाटा या खाता संख्या" />
+      <button class="btn-primary" onclick="saveBhulekh()">✅ सेव करें और विवरण देखें</button>
+    </div>
+
+    <!-- पैनल 2: खतौनी विवरण -->
+    <div id="khatauniPanel" class="panel">
+      <div class="p-head">
+        <h3>📋 खतौनी विवरण</h3>
+        <button class="btn-x" onclick="togglePanel('khatauniPanel')">✖ बंद करें</button>
+      </div>
+      <div id="khatauniData" style="line-height:1.7; font-size:15px;"></div>
+      <button class="btn-primary" style="margin-top:12px;" onclick="openSite('UP भूलेख पोर्टल', 'https://upbhulekh.gov.in')">🌐 आधिकारिक UP भूलेख पर जाँचें</button>
+    </div>
+
+    <!-- पैनल 3: सेटिंग व कस्टमाइज़ेशन -->
+    <div id="setPanel" class="panel">
+      <div class="p-head">
+        <h3>⚙ सेटिंग व कस्टमाइज़ेशन</h3>
+        <button class="btn-x" onclick="togglePanel('setPanel')">✖</button>
+      </div>
+
+      <p style="margin-bottom:6px; font-weight:600;">थीम चुनें:</p>
+      <div style="display:flex; gap:6px; margin-bottom:14px;">
+        <button onclick="setTheme('')" style="background:#0f172a; color:#fff; flex:1;">डार्क ब्लू</button>
+        <button onclick="setTheme('theme-white')" style="background:#e2e8f0; color:#000; flex:1;">क्लीन व्हाइट</button>
+        <button onclick="setTheme('theme-green')" style="background:#065f46; color:#fff; flex:1;">ग्रीन थीम</button>
+      </div>
+
+      <p style="margin-bottom:6px; font-weight:600;">वॉलपेपर फ़ोटो चुनें या लिंक डालें:</p>
+      <input type="text" id="bgUrl" placeholder="फ़ोटो का लिंक पेस्ट करें..." />
+      <div style="display:flex; gap:6px; margin-bottom:14px;">
+        <button onclick="setBgUrl()" style="background:var(--accent); color:#fff; flex:1;">🖼 लिंक लगाएँ</button>
+        <label style="background:#334155; color:#fff; padding:10px; border-radius:10px; cursor:pointer; font-size:13px; text-align:center; flex:1;">
+          📁 गैलरी फ़ोटो <input type="file" accept="image/*" onchange="setBgFile(event)" style="display:none;" />
+        </label>
+        <button onclick="clearBg()" style="background:#ef4444; color:#fff;">हटाएँ</button>
+      </div>
+
+      <p style="margin-bottom:6px; font-weight:600;">➕ नया लिंक, नोट या कस्टम कोड जोड़ें:</p>
+      <select id="cType">
+        <option value="link">वेबसाइट / वीडियो लिंक</option>
+        <option value="code">कस्टम HTML / JS कोड</option>
+        <option value="note">जरूरी नोट</option>
+      </select>
+      <input type="text" id="cTitle" placeholder="शीर्षक (जैसे: खतौनी लिंक या जरूरी बात)" />
+      <textarea id="cVal" rows="3" placeholder="यहाँ लिंक, नोट या अपना HTML/JS कोड लिखें..."></textarea>
+      <button class="btn-primary" onclick="addCustom()">✅ जोड़ें</button>
+      <div id="customList"></div>
+
+      <hr style="border-color:var(--border); margin:16px 0;" />
+      <button onclick="downloadCode()" style="background:#10b981; color:#fff; width:100%;">⬇ पूरा कोड डाउनलोड करें</button>
+    </div>
+  </div>
+
+  <script>
+    const PASS = ['कृष्णा', 'कृष्णा 2026', 'Krishna', 'krishna', '1234'];
+    let urUrl = '';
+
+    function tip(t) {
+      const m = document.getElementById('msg');
+      m.innerText = t;
+      setTimeout(() => m.innerText = '', 3500);
+    }
+
+    function login() {
+      const p = document.getElementById('passInp').value.trim();
+      if (PASS.includes(p)) {
+        document.getElementById('lockBox').classList.add('hide');
+        document.getElementById('app').classList.add('show');
+        document.getElementById('passInp').value = '';
+        document.getElementById('err').innerText = '';
+        render();
+      } else {
+        document.getElementById('err').innerText = '❌ गलत पासवर्ड! (कृष्णा या 1234 डालें)';
+      }
+    }
+
+    function logout() {
+      document.getElementById('menu').classList.remove('show');
+      closeViewer();
+      document.getElementById('app').classList.remove('show');
+      document.getElementById('lockBox').classList.remove('hide');
+    }
+
+    function toggleMenu(e) {
+      e.stopPropagation();
+      document.getElementById('menu').classList.toggle('show');
+    }
+
+    function togglePanel(id) {
+      document.getElementById('menu').classList.remove('show');
+      document.getElementById(id).classList.toggle('show');
+    }
+
+    document.addEventListener('click', () => document.getElementById('menu').classList.remove('show'));
+
+    function voiceSearch() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return tip('कृपया Chrome ब्राउज़र का उपयोग करें!');
+      const r = new SR();
+      r.lang = 'hi-IN';
+      const b = document.getElementById('micBtn');
+      r.onstart = () => { b.classList.add('on'); tip('🎤 बोलिए...'); };
+      r.onresult = e => {
+        document.getElementById('qInp').value = e.results[0][0].transcript;
+        tip('✅ सुना गया: ' + e.results[0][0].transcript);
+      };
+      r.onend = () => b.classList.remove('on');
+      r.start();
+    }
+
+    function getEmbed(u) {
+      const m = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return m ? 'https://youtube-nocookie.com' + m[1] + '?autoplay=1' : u;
+    }
+
+    function search(mode) {
+      const q = document.getElementById('qInp').value.trim();
+      if (!q) return tip('खोजने के लिए कुछ लिखें या माइक से बोलें!');
+
+      // 1. सीधा YouTube वीडियो लिंक पेस्ट करने पर अंदर ही प्लेयर में चलाएं
+      const emb = getEmbed(q);
+      if (emb !== q) {
+        return openSite('🎬 वीडियो प्लेयर', emb);
+      }
+
+      // 2. सीधे वेबसाइट का नाम लिखने पर
+      if (q.startsWith('http') || (q.includes('.') && !q.includes(' '))) {
+        return openSite('🌐 ' + q, q.startsWith('http') ? q : 'https://' + q);
+      }
+
+      // 3. YouTube वीडियो सर्च (पूरा सर्च लिंक)
+      if (mode === 'video') {
+        const ytUrl = 'https://youtube.com' + encodeURIComponent(q);
+        return openSite('🎬 YouTube: ' + q, ytUrl);
+      }
+
+      // 4. Google वेब सर्च (पूरा सर्च लिंक)
+      const gUrl = 'https://google.com' + encodeURIComponent(q);
+      openSite('🔍 Google: ' + q, gUrl);
+    }
+
+    function openSite(title, url) {
+      const finalUrl = getEmbed(url.startsWith('http') ? url : 'https://' + url);
+      urUrl = finalUrl;
+
+      if (finalUrl.includes('https://youtube-nocookie.com')) {
+        document.getElementById('vTitle').innerText = title;
+        document.getElementById('frame').src = finalUrl;
+        document.getElementById('viewer').classList.add('show');
+        document.getElementById('viewer').scrollIntoView({ behavior: 'smooth' });
+      } else {
+        const a = document.createElement('a');
+        a.href = finalUrl;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        tip('↗️ ' + title + ' खुल रहा है...');
+      }
+    }
+
+    function reloadFrame() {
+      if (urUrl) document.getElementById('frame').src = urUrl;
+    }
+
+    function closeViewer() {
+      document.getElementById('viewer').classList.remove('show');
+      document.getElementById('frame').src = 'about:blank';
+    }
+
+    function saveBhulekh() {
+      const d = document.getElementById('bDist').value.trim();
+      const t = document.getElementById('bTeh').value.trim();
+      const v = document.getElementById('bVill').value.trim();
+      const k = document.getElementById('bKhata').value.trim();
+      if (!d || !k) return tip('कृपया कम से कम जनपद और गाटा/खाता संख्या भरें!');
+      const data = { d, t, v, k };
+      localStorage.setItem('bhulekh_info', JSON.stringify(data));
+      document.getElementById('bhulekhPanel').classList.remove('show');
+      render();
+      document.getElementById('khatauniPanel').classList.add('show');
+      tip('✅ भूलेख जानकारी सेव हो गई!');
+    }
+
+    function setTheme(cls) {
+      document.body.className = cls;
+      localStorage.setItem('portal_theme', cls);
+    }
+
+    function setBgUrl() {
+      const u = document.getElementById('bgUrl').value.trim();
+      if (!u) return;
+      document.body.style.backgroundImage = `url('${u}')`;
+      localStorage.setItem('portal_bg', u);
+      tip('🖼 वॉलपेपर लग गया!');
+    }
+
+    function setBgFile(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        document.body.style.backgroundImage = `url('${r.result}')`;
+        localStorage.setItem('portal_bg', r.result);
+        tip('🖼 गैलरी फ़ोटो लग गई!');
+      };
+      r.readAsDataURL(f);
+    }
+
+    function clearBg() {
+      document.body.style.backgroundImage = '';
+      localStorage.removeItem('portal_bg');
+      tip('वॉलपेपर हटा दिया गया');
+    }
+
+    function addCustom() {
+      const type = document.getElementById('cType').value;
+      const title = document.getElementById('cTitle').value.trim() || 'नया आइटम';
+      const val = document.getElementById('cVal').value.trim();
+      if (!val) return tip('कृपया कुछ लिखें!');
+      const list = JSON.parse(localStorage.getItem('portal_custom') || '[]');
+      list.push({ type, title, val });
+      localStorage.setItem('portal_custom', JSON.stringify(list));
+      document.getElementById('cTitle').value = '';
+      document.getElementById('cVal').value = '';
+      render();
+      tip('✅ जोड़ दिया गया!');
+    }
+
+    function delCustom(i) {
+      const list = JSON.parse(localStorage.getItem('portal_custom') || '[]');
+      list.splice(i, 1);
+      localStorage.setItem('portal_custom', JSON.stringify(list));
+      render();
+    }
+
+    function render() {
+      const th = localStorage.getItem('portal_theme') || '';
+      document.body.className = th;
+      const bg = localStorage.getItem('portal_bg');
+      if (bg) document.body.style.backgroundImage = `url('${bg}')`;
+
+      const b = JSON.parse(localStorage.getItem('bhulekh_info') || 'null');
+      if (b) {
+        document.getElementById('khatauniData').innerHTML =
+          `<b>जनपद:</b> ${b.d} | <b>तहसील:</b> ${b.t || '-'}<br>` +
+          `<b>ग्राम:</b> ${b.v || '-'} | <b>खसरा/खाता संख्या:</b> ${b.k}`;
+      }
+
+      const list = JSON.parse(localStorage.getItem('portal_custom') || '[]');
+      const box = document.getElementById('customList');
+      box.innerHTML = '';
+      list.forEach((item, i) => {
+        const div = document.createElement('div');
+        div.className = 'saved-item';
+        if (item.type === 'link') {
+          div.innerHTML = `<span onclick="openSite('${item.title}', '${item.val}')" style="cursor:pointer; color:#38bdf8;">🔗 <b>${item.title}</b></span> <button class="btn-x" onclick="delCustom(${i})">✖</button>`;
+        } else if (item.type === 'code') {
+          div.innerHTML = `<div style="width:100%;">${item.val}<br><button class="btn-x" style="margin-top:6px;" onclick="delCustom(${i})">हटाएँ</button></div>`;
+        } else {
+          div.innerHTML = `<div>📝 <b>${item.title}:</b> ${item.val}</div> <button class="btn-x" onclick="delCustom(${i})">✖</button>`;
+        }
+        box.appendChild(div);
+      });
+    }
+
+    function downloadCode() {
+      const blob = new Blob([document.documentElement.outerHTML], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'index.html';
+      a.click();
+    }
+  </script>
+</body>
+</html>
