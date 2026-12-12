@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>सुपर फास्ट स्मार्ट पोर्टल</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; min-height: 100vh; padding-bottom: 25px; }
+
+    /* पासवर्ड लॉक स्क्रीन */
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      background: #020617;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .lock-box {
+      background: #1e293b;
+      border: 2px solid #38bdf8;
+      border-radius: 16px;
+      padding: 24px 18px;
+      width: 100%;
+      max-width: 330px;
+      text-align: center;
+    }
+    .lock-box h2 { color: #38bdf8; font-size: 20px; margin: 8px 0 4px; }
+    .lock-box p { color: #94a3b8; font-size: 13px; margin-bottom: 14px; }
+    .lock-error { color: #f87171; font-size: 13px; margin-top: 8px; display: none; font-weight: bold; }
+
+    /* हेडर और 3-डॉट सेटिंग */
+    header {
+      background: #1e293b;
+      padding: 10px 12px;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+    }
+    header h1 { font-size: 16px; color: #38bdf8; cursor: pointer; }
+    .top-right { display: flex; align-items: center; gap: 6px; }
+    .lite-badge {
+      background: #065f46;
+      color: #6ee7b7;
+      border: 1px solid #10b981;
+      font-size: 11px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      font-weight: bold;
+    }
+    .lite-badge.off {
+      background: #334155;
+      color: #cbd5e1;
+      border-color: #475569;
+    }
+    .menu-wrap { position: relative; }
+    .dots-btn {
+      background: #334155;
+      color: #fff;
+      font-size: 20px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 1px solid #475569;
+    }
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 44px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 12px;
+      width: 225px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.7);
+      overflow: hidden;
+      z-index: 300;
+    }
+    .dropdown-menu.show { display: block; }
+    .menu-item {
+      width: 100%;
+      background: none;
+      color: #f8fafc;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 0;
+      font-size: 13px;
+      font-weight: normal;
+      border-bottom: 1px solid #334155;
+      display: block;
+    }
+    .menu-item:last-child { border-bottom: none; }
+
+    .container { padding: 12px; max-width: 600px; margin: auto; }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .card {
+      background: #1e293b;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      margin-bottom: 12px;
+    }
+    .row { display: flex; gap: 6px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-size: 14px;
+    }
+    textarea { font-family: monospace; font-size: 13px; }
+    button {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-green { background: #059669; width: 100%; margin-top: 8px; }
+    .btn-red { background: #dc2626; padding: 6px 10px; font-size: 12px; }
+    .btn-ext {
+      background: #059669;
+      color: #fff;
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .btn-gray { background: #475569; width: 100%; margin-top: 8px; font-size: 13px; }
+
+    .title { font-size: 13px; color: #94a3b8; margin: 12px 0 8px; font-weight: bold; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .app-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 10px 4px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+    }
+    .app-btn.ai-btn { border-color: #a855f7; background: #3b076455; }
+    .app-btn.custom-code-btn { border-color: #22c55e; background: #064e3b44; }
+    .app-icon { font-size: 22px; display: block; margin-bottom: 4px; }
+    .app-name { font-size: 11px; color: #e2e8f0; word-break: break-word; }
+
+    .del-badge {
+      display: none;
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: #dc2626;
+      color: #fff;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 11px;
+      line-height: 20px;
+      text-align: center;
+      font-weight: bold;
+    }
+    .delete-mode .del-badge { display: block; }
+    .delete-mode .app-btn { border-color: #dc2626; }
+
+    .delete-banner {
+      display: none;
+      background: #7f1d1d;
+      border: 1px solid #ef4444;
+      color: #fecaca;
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .delete-mode .delete-banner { display: flex; }
+
+    /* इन-पेज तेज़ विंडो बॉक्स */
+    .in-window-box {
+      background: #0f172a;
+      border: 2px solid #38bdf8;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 14px;
+    }
+    .window-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+    .window-actions { display: flex; gap: 6px; align-items: center; }
+
+    .media-tabs {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .m-tab {
+      flex: 1;
+      background: #1e293b;
+      color: #cbd5e1;
+      padding: 8px 4px;
+      font-size: 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+    }
+    .m-tab.active {
+      background: #0284c7;
+      color: #fff;
+      border-color: #38bdf8;
+    }
+
+    .wiki-card { padding: 10px; background: #1e293b; border-radius: 10px; margin-bottom: 8px; }
+    .wiki-card h4 { color: #38bdf8; margin-bottom: 4px; font-size: 14px; }
+    .wiki-card p { font-size: 13px; color: #cbd5e1; line-height: 1.45; }
+
+    .photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .photo-card { background: #1e293b; border-radius: 8px; overflow: hidden; border: 1px solid #334155; }
+    .photo-card img { width: 100%; height: 120px; object-fit: cover; display: block; }
+    .photo-card p { font-size: 11px; padding: 5px; color: #cbd5e1; }
+
+    .media-item {
+      background: #1e293b;
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 8px;
+      border: 1px solid #334155;
+    }
+    .media-item h4 { font-size: 13px; color: #38bdf8; margin-bottom: 6px; }
+    video, audio { width: 100%; border-radius: 8px; display: block; }
+    video { max-height: 240px; background: #000; }
+
+    iframe {
+      width: 100%;
+      height: 410px;
+      border: none;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .terminal { background: #020617; border: 1px solid #22c55e; border-radius: 12px; padding: 12px; }
+    .terminal-head { color: #22c55e; font-family: monospace; margin-bottom: 8px; font-size: 13px; font-weight: bold; }
+  </style>
+</head>
+<body onclick="closeMenuOutside(event)">
+
+  <!-- पासवर्ड लॉक स्क्रीन -->
+  <div id="lockScreen">
+    <div class="lock-box">
+      <div style="font-size:38px;">🔒</div>
+      <h2>ऐप लॉक है</h2>
+      <p>खोलने के लिए पासवर्ड डालें</p>
+      <input type="password" id="passInput" placeholder="पासवर्ड डालें (कृष्णा)" style="text-align:center; margin-bottom:10px;" onkeyup="if(event.key==='Enter') unlockApp()" />
+      <button style="width:100%; background:#059669;" onclick="unlockApp()">🔓 अनलॉक करें</button>
+      <div id="lockError" class="lock-error">❌ गलत पासवर्ड!</div>
+    </div>
+  </div>
+
+  <!-- हेडर -->
+  <header>
+    <h1 onclick="showSection('home')">⚡ फास्ट पोर्टल</h1>
+    <div class="top-right">
+      <button class="lite-badge" id="liteBtn" onclick="toggleDataSaver()">⚡ डेटा सेवर: ON</button>
+      <div class="menu-wrap">
+        <button class="dots-btn" onclick="toggleSettingsMenu(event)">⋮</button>
+        <div class="dropdown-menu" id="settingsDropdown">
+          <button class="menu-item" onclick="showSection('home')">🏠 मुख्य पेज (Home)</button>
+          <button class="menu-item" onclick="showSection('code')">💻 कोडिंग से ऐप बनाएं</button>
+          <button class="menu-item" onclick="showSection('add')">🔗 नया लिंक जोड़ें / हटाएं</button>
+          <button class="menu-item" onclick="toggleDeleteMode()">🗑️ आइकन डिलीट मोड</button>
+          <button class="menu-item" onclick="clearAppCache()">🧹 पुराना कैश साफ़ करें</button>
+          <button class="menu-item" onclick="showSection('security')">🔑 पासवर्ड सेटिंग</button>
+          <button class="menu-item" style="color:#f87171;" onclick="lockAppNow()">🔒 ऐप अभी लॉक करें</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container" id="mainContainer">
+
+    <!-- सेक्शन 1: मुख्य पेज -->
+    <div id="sec-home" class="view-section active">
+      <div class="delete-banner">
+        <span>🗑️ किसी भी आइकन को दबाकर डिलीट करें</span>
+        <button class="btn-red" onclick="toggleDeleteMode()">बंद करें</button>
+      </div>
+
+      <!-- तेज़ सर्च बार -->
+      <div class="card">
+        <div class="row">
+          <input type="text" id="qInput" placeholder="कुछ भी खोजें: गाना, वीडियो, जानकारी या लिंक..." onkeyup="if(event.key==='Enter') doFastSearch('info')" />
+          <button onclick="doFastSearch('info')">खोजें</button>
+        </div>
+      </div>
+
+      <div id="resultPanel" class="in-window-box" style="display:none;">
+        <div class="window-bar">
+          <strong id="panelTitle" style="color:#38bdf8; font-size:13px;">परिणाम</strong>
+          <div class="window-actions">
+            <a id="externalOpenBtn" href="#" target="_blank" class="btn-ext" style="display:none;">↗️ बाहर खोलें</a>
+            <button class="btn-red" onclick="closeViewer()">बंद ✖</button>
+          </div>
+        </div>
+        <div class="media-tabs" id="searchTabsBar" style="display:none;">
+          <button class="m-tab active" id="tabBtn-info" onclick="switchMediaTab('info')">📄 जानकारी</button>
+          <button class="m-tab" id="tabBtn-audio" onclick="switchMediaTab('audio')">🎵 गाना</button>
+          <button class="m-tab" id="tabBtn-video" onclick="switchMediaTab('video')">🎬 वीडियो</button>
+          <button class="m-tab" id="tabBtn-photo" onclick="switchMediaTab('photo')">🖼️ फोटो</button>
+        </div>
+        <div id="panelBody"></div>
+      </div>
+
+      <div class="title" style="color:#c084fc;">✨ फास्ट मीडिया और टूल्स (इसी विंडो में)</div>
+      <div class="grid" id="aiGoogleGrid"></div>
+
+      <div class="title" style="color:#4ade80;">💻 कोडिंग से बने मेरे ऐप्स</div>
+      <div class="grid" id="codedAppsGrid"></div>
+
+      <div class="title">🏛️ वेबसाइट और सरकारी पोर्टल</div>
+      <div class="grid" id="linksGrid"></div>
+    </div>
+
+    <div id="sec-code" class="view-section">
+      <div class="terminal">
+        <div class="terminal-head">root@fast-app:~$ कोडिंग पेस्ट करके नया ऐप बनाएं</div>
+        <input type="text" id="codedAppName" placeholder="ऐप का नाम (जैसे: कैलकुलेटर, फॉर्म)" style="margin-bottom:8px;" />
+        <select id="codedAppIcon" style="margin-bottom:8px;">
+          <option value="🚀">आइकन: 🚀 रॉकेट ऐप</option>
+          <option value="🧮">🧮 कैलकुलेटर</option>
+          <option value="📝">📝 नोट्स / फॉर्म</option>
+          <option value="📊">📊 रिकॉर्ड बुक</option>
+        </select>
+        <textarea id="codedAppHtml" rows="7" placeholder="यहाँ अपनी HTML / CSS / JavaScript कोडिंग पेस्ट करें..."></textarea>
+        <button class="btn-green" onclick="createAppFromCode()">✅ सेव करें और मुख्य पेज पर जोड़ें</button>
+      </div>
+      <div class="title">कोडिंग से बने ऐप्स हटाएं</div>
+      <div id="manageCodedList"></div>
+      <button class="btn-gray" onclick="showSection('home')">← वापस जाएं</button>
+    </div>
+
+    <div id="sec-add" class="view-section">
+      <div class="card">
+        <div class="title" style="margin-top:0;">मुख्य पेज पर नई साइट / लिंक जोड़ें</div>
+        <input type="text" id="newTitle" placeholder="साइट का नाम (जैसे: भूलेख, विकिपीडिया)" style="margin-bottom:8px;" />
+        <input type="text" id="newUrl" placeholder="लिंक (https://...)" />
+        <button class="btn-green" onclick="saveLink()">+ मुख्य पेज पर जोड़ें</button>
+      </div>
+      <div class="title">पुराने जुड़े ऑप्शन हटाएं</div>
+      <div id="savedList"></div>
+      <button class="btn-gray" onclick="resetAllDefaults()">🔄 डिफ़ॉल्ट ऐप्स वापस लाएं</button>
+      <button class="btn-gray" onclick="showSection('home')">← वापस जाएं</button>
+    </div>
+
+    <div id="sec-security" class="view-section">
+      <div class="card">
+        <div class="title" style="margin-top:0;">🔑 ऐप का पासवर्ड बदलें</div>
+        <p style="font-size:13px; color:#94a3b8; margin-bottom:10px;">डिफ़ॉल्ट पासवर्ड: <strong>कृष्णा</strong></p>
+        <input type="text" id="newPasswordInput" placeholder="नया पासवर्ड लिखें..." />
+        <button class="btn-green" onclick="updateAppPassword()">पासवर्ड सेव करें</button>
+      </div>
+      <button class="btn-gray" onclick="showSection('home')">← वापस जाएं</button>
+    </div>
+
+  </div>
+
+  <script>
+    function getSavedPassword() {
+      return localStorage.getItem("portal_secret_pass") || "कृष्णा";
+    }
+
+    function unlockApp() {
+      var val = document.getElementById("passInput").value.trim();
+      var saved = getSavedPassword();
+      if (val === saved || val.toLowerCase() === "krishna") {
+        document.getElementById("lockScreen").style.display = "none";
+        document.getElementById("lockError").style.display = "none";
+        document.getElementById("passInput").value = "";
+        sessionStorage.setItem("app_unlocked_ok", "1");
+      } else {
+        document.getElementById("lockError").style.display = "block";
+      }
+    }
+
+    function lockAppNow() {
+      closeDropdown();
+      sessionStorage.removeItem("app_unlocked_ok");
+      document.getElementById("lockScreen").style.display = "flex";
+    }
+
+    function updateAppPassword() {
+      var np = document.getElementById("newPasswordInput").value.trim();
+      if (!np) return alert("कृपया नया पासवर्ड लिखें!");
+      localStorage.setItem("portal_secret_pass", np);
+      document.getElementById("newPasswordInput").value = "";
+      alert("नया पासवर्ड सेव हो गया है!");
+      showSection("home");
+    }
+
+    if (sessionStorage.getItem("app_unlocked_ok") === "1") {
+      document.getElementById("lockScreen").style.display = "none";
+    }
+
+    var dataSaverOn = localStorage.getItem("fast_data_saver") !== "0";
+    var memCache = {};
+
+    function updateLiteBtn() {
+      var b = document.getElementById("liteBtn");
+      if (dataSaverOn) {
+        b.innerText = "⚡ डेटा सेवर: ON";
+        b.classList.remove("off");
+      } else {
+        b.innerText = "📶 डेटा सेवर: OFF";
+        b.classList.add("off");
+      }
+    }
+
+    function toggleDataSaver() {
+      dataSaverOn = !dataSaverOn;
+      localStorage.setItem("fast_data_saver", dataSaverOn ? "1" : "0");
+      updateLiteBtn();
+    }
+
+    function clearAppCache() {
+      closeDropdown();
+      memCache = {};
+      alert("कैश साफ़ हो गया है!");
+    }
+
+    function toggleSettingsMenu(e) {
+      e.stopPropagation();
+      document.getElementById("settingsDropdown").classList.toggle("show");
+    }
+
+    function closeDropdown() {
+      document.getElementById("settingsDropdown").classList.remove("show");
+    }
+
+    function closeMenuOutside(e) {
+      if (!e.target.closest(".menu-wrap")) closeDropdown();
+    }
+
+    function showSection(secName) {
+      closeDropdown();
+      var sections = document.querySelectorAll(".view-section");
+      for (var i = 0; i < sections.length; i++) {
+        sections[i].classList.remove("active");
+      }
+      document.getElementById("sec-" + secName).classList.add("active");
+    }
+
+    var smartTools = [
+      { name: "AI जानकारी", mode: "info", icon: "🤖" },
+      { name: "गाना / ऑडियो", mode: "audio", icon: "🎵" },
+      { name: "वीडियो देखें", mode: "video", icon: "🎬" },
+      { name: "फोटो खोज", mode: "photo", icon: "🖼️" },
+      { name: "कैलकुलेटर", mode: "calc", icon: "🧮" },
+      { name: "नोटपैड", mode: "notes", icon: "📝" }
+    ];
+
+    var defaultPortals = [
+      { name: "यूपी भूलेख", url: "https://upbhulekh.gov.in", icon: "📄" },
+      { name: "भू-नक्शा", url: "https://upbhunaksha.gov.in", icon: "🗺️" },
+      { name: "IGRSUP", url: "https://igrsup.gov.in", icon: "🏛️" },
+      { name: "RCCMS", url: "https://up.nic.in", icon: "⚖️" },
+      { name: "विकिपीडिया", url: "https://wikipedia.org", icon: "📚" },
+      { name: "Google", url: "https://google.com", icon: "🌐" },
+      { name: "Gemini AI", url: "https://google.com", icon: "✨" },
+      { name: "YouTube", url: "https://youtube.com", icon: "▶️" }
+    ];
+
+    var portals = JSON.parse(localStorage.getItem("fast_portals_v2")) || defaultPortals.slice();
+    var codedApps = JSON.parse(localStorage.getItem("fast_coded_v2")) || [];
+    var isDeleteMode = false;
+    var currentQuery = "";
+
+    function toggleDeleteMode() {
+      closeDropdown();
+      showSection("home");
+      isDeleteMode = !isDeleteMode;
+      var container = document.getElementById("mainContainer");
+      if (isDeleteMode) container.classList.add("delete-mode");
+      else container.classList.remove("delete-mode");
+    }
+
+    function renderAll() {
+      var sGrid = document.getElementById("aiGoogleGrid");
+      sGrid.innerHTML = "";
+      for (var s = 0; s < smartTools.length; s++) {
+        (function(tool) {
+          var btn = document.createElement("div");
+          btn.className = "app-btn ai-btn";
+          btn.innerHTML = '<span class="app-icon">' + tool.icon + '</span><div class="app-name">' + tool.name + '</div>';
+          btn.onclick = function() { openTool(tool.mode, tool.name); };
+          sGrid.appendChild(btn);
+        })(smartTools[s]);
+      }
+
+      var cGrid = document.getElementById("codedAppsGrid");
+      var cList = document.getElementById("manageCodedList");
+      cGrid.innerHTML = "";
+      cList.innerHTML = "";
+
+      if (codedApps.length === 0) {
+        cGrid.innerHTML = '<p style="grid-column:1/-1;font-size:12px;color:#94a3b8;">ऊपर ⋮ दबाकर "💻 कोडिंग से ऐप बनाएं" चुनें।</p>';
+      }
+
+      for (var k = 0; k < codedApps.length; k++) {
+        (function(index) {
+          var cApp = codedApps[index];
+          var btn = document.createElement("div");
+          btn.className = "app-btn custom-code-btn";
+          btn.innerHTML = '<span class="del-badge">✖</span><span class="app-icon">' + (cApp.icon || "🚀") + '</span><div class="app-name">' + cApp.name + '</div>';
+          btn.onclick = function() {
+            if (isDeleteMode) deleteCodedApp(index);
+            else launchCodedApp(cApp.name, cApp.code);
+          };
+          cGrid.appendChild(btn);
+
+          var row = document.createElement("div");
+          row.className = "card";
+          row.style.display = "flex";
+          row.style.justifyContent = "space-between";
+          row.style.alignItems = "center";
+          row.innerHTML = '<strong>' + (cApp.icon || "🚀") + ' ' + cApp.name + '</strong>';
