@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>स्मार्ट मोबाइल पोर्टल</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body { background: #f3ede0; color: #3e2723; max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+    #lock { position: fixed; inset: 0; background: #0f172a; color: #fff; display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px; }
+    .lbox { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 24px; width: 100%; max-width: 320px; text-align: center; }
+    .lbox input { width: 100%; padding: 12px; margin: 14px 0; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; text-align: center; font-size: 20px; letter-spacing: 4px; }
+    .btn { width: 100%; padding: 11px; background: #144d0a; color: #fff; border: none; border-radius: 10px; font-weight: bold; font-size: 14px; cursor: pointer; margin-top: 6px; }
+    header { background: #144d0a; color: #fff; padding: 12px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    header button { background: #f7c200; color: #000; border: none; padding: 5px 10px; border-radius: 10px; font-weight: bold; margin-left: 4px; cursor: pointer; font-size: 12px; }
+    .sec { display: none; padding: 12px; flex: 1; }
+    .sec.active { display: block; }
+    .card { background: #fff; border: 1px solid #d7ccc8; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .card h3 { font-size: 14px; color: #144d0a; margin-bottom: 8px; }
+    .inp { width: 100%; padding: 10px; margin-bottom: 8px; border-radius: 8px; border: 1px solid #8d6e63; font-size: 14px; background: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 6px; text-align: center; }
+    .app { cursor: pointer; }
+    .ico { width: 50px; height: 50px; margin: 0 auto 5px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #fff; }
+    .lbl { font-size: 11px; font-weight: bold; color: #333; }
+    .pill { background: #8c7a3e; color: #fff; padding: 5px 10px; border-radius: 10px; margin: 5px 0; display: flex; justify-content: space-between; font-size: 13px; }
+    .alert-bar { background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; padding: 8px 10px; border-radius: 8px; margin-bottom: 10px; font-size: 13px; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+<div id="lock">
+  <div class="lbox">
+    <div style="font-size:36px;">🔐</div>
+    <h2 style="margin-top:8px;">लॉगिन करें</h2>
+    <p style="font-size:13px; color:#94a3b8; margin-top:4px;">पिन डालें (डिफ़ॉल्ट: 1234)</p>
+    <input type="tel" id="pinIn" placeholder="1234" />
+    <button type="button" class="btn" style="background:#10b981; color:#000;" onclick="checkPin()">🔓 अनलॉक करें</button>
+    <p id="err" style="color:#f87171; font-size:13px; margin-top:8px; display:none;">❌ गलत पिन! 1234 डालें</p>
+  </div>
+</div>
+
+<header>
+  <strong onclick="go('home')" style="cursor:pointer;">📱 स्मार्ट पोर्टल</strong>
+  <div>
+    <button type="button" onclick="go('home')">🏠 होम</button>
+    <button type="button" onclick="go('set')">⚙️ सेटिंग</button>
+    <button type="button" style="background:#dc2626; color:#fff;" onclick="lockNow()">🔒</button>
+  </div>
+</header>
+
+<div id="home" class="sec active">
+  <div id="dueAlert" class="alert-bar" style="display:none;"></div>
+
+  <div class="card">
+    <h3>🌐 सीधा सर्च (Google • YouTube • Wiki)</h3>
+    <div style="display:flex; gap:6px; margin-bottom:8px;">
+      <input type="text" id="webQ" class="inp" style="margin:0;" placeholder="बोलें या लिखें..." />
+      <button type="button" class="btn" style="width:auto; margin:0; padding:0 14px; background:#0288d1;" onclick="startVoice()">🎤</button>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
+      <button type="button" class="btn" style="background:#2563eb; margin:0;" onclick="searchWeb('g')">🔍 Google</button>
+      <button type="button" class="btn" style="background:#dc2626; margin:0;" onclick="searchWeb('y')">▶ YouTube</button>
+      <button type="button" class="btn" style="background:#475569; margin:0;" onclick="searchWeb('w')">📖 Wiki</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📱 सभी ऐप्स और टूल्स</h3>
+    <input type="text" id="srch" class="inp" placeholder="🔍 ऐप का नाम खोजें..." onkeyup="filterApp()" />
+    <div class="grid">
+      <div class="app" data-n="ई-गन्ना" onclick="go('eganna')"><div class="ico" style="background:#1b7a12;">🌾</div><div class="lbl">ई-गन्ना</div></div>
+      <div class="app" data-n="पर्ची रसीद" onclick="go('dash')"><div class="ico" style="background:#f7c200; color:#000;">📋</div><div class="lbl">पर्ची रसीद</div></div>
+      <div class="app" data-n="भूमि खतौनी" onclick="go('land')"><div class="ico" style="background:#6b5300;">📜</div><div class="lbl">भूमि खतौनी</div></div>
+      <div class="app" data-n="gemini ai" onclick="go('ai')"><div class="ico" style="background:#4285f4;">✦</div><div class="lbl">Gemini AI</div></div>
+      <div class="app" data-n="maps नक्शा" onclick="go('map')"><div class="ico" style="background:#0f9d58;">📍</div><div class="lbl">Maps</div></div>
+      <div class="app" data-n="calculator" onclick="go('calc')"><div class="ico" style="background:#2e7d32;">🧮</div><div class="lbl">Calculator</div></div>
+      <div class="app" data-n="रिमाइंडर" onclick="go('rem')"><div class="ico" style="background:#d97706;">⏰</div><div class="lbl">रिमाइंडर</div></div>
+      <div class="app" data-n="बैकअप" onclick="go('bak')"><div class="ico" style="background:#0d9488;">💾</div><div class="lbl">बैकअप</div></div>
+      <div class="app" data-n="termux" onclick="go('term')"><div class="ico" style="background:#111; color:#22c55e;">$_</div><div class="lbl">Termux</div></div>
+      <div class="app" data-n="सेटिंग" onclick="go('set')"><div class="ico" style="background:#546e7a;">⚙️</div><div class="lbl">सेटिंग</div></div>
+    </div>
+  </div>
+</div>
+
+<div id="eganna" class="sec">
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+    <div onclick="go('set')" style="background:#f06e65; padding:24px; text-align:center; font-weight:bold; border-radius:8px; cursor:pointer;">A<br>भाषा / सेटिंग</div>
+    <div onclick="go('set')" style="background:#7ee3fc; padding:24px; text-align:center; font-weight:bold; border-radius:8px; cursor:pointer;">👤+<br>किसान जोड़ें</div>
+    <div onclick="go('dash')" style="background:#f7c200; padding:24px; text-align:center; font-weight:bold; border-radius:8px; cursor:pointer;">📋<br>जानकारी देखें</div>
+    <div onclick="alert('डेटा अपडेट हो गया!')" style="background:#05e6b3; padding:24px; text-align:center; font-weight:bold; border-radius:8px; cursor:pointer;">🔄<br>अपडेट करें</div>
+  </div>
+</div>
+
+<div id="dash" class="sec">
+  <div class="card">
+    <p><strong>नाम:</strong> <span id="vN">SARVESH KUMAR</span> | <strong>पिता:</strong> <span id="vF">OM PRAKASH</span></p>
+    <p><strong>ग्राम:</strong> <span id="vV">टेहरी ढुकरी</span></p>
+  </div>
+  <div class="card">
+    <h3>कैलेंडर एवं रसीद</h3>
+    <div class="pill"><span>गन्ना क्षेत्रफल (हे०)</span><strong>1.250</strong></div>
+    <div class="pill"><span>बेसिक कोटा (कु.)</span><strong>420</strong></div>
+    <div class="pill"><span>कुल पर्ची / जारी पर्ची</span><strong>14 / 08</strong></div>
+    <div class="pill"><span>कुल भुगतान राशि</span><strong id="vP">₹ 88,985</strong></div>
+    <div class="pill"><span>शेष कर्ज़ राशि</span><strong>₹ 0</strong></div>
+  </div>
+</div>
+<div id="land" class="sec">
+  <div class="card">
+    <h3>📜 उ.प्र. भूमि खतौनी</h3>
+    <select id="gSel" class="inp"></select>
+    <input type="text" id="gata" class="inp" value="79" placeholder="गाटा संख्या" />
+    <button type="button" class="btn" style="background:#6b5300;" onclick="showLand()">खतौनी देखें</button>
+    <p id="lOut" style="margin-top:10px; font-size:13px; font-weight:bold;"></p>
+  </div>
+</div>
+
+<div id="ai" class="sec">
+  <div class="card">
+    <h3>✦ Gemini AI सहायक</h3>
+    <p id="aiOut" style="min-height:80px; margin-bottom:10px; font-size:14px;">अपना सवाल नीचे लिखें...</p>
+    <input type="text" id="aiIn" class="inp" placeholder="यहाँ लिखें..." />
+    <button type="button" class="btn" onclick="askAi()">पूछें</button>
+  </div>
+</div>
+
+<div id="map" class="sec">
+  <div class="card">
+    <h3>📍 लोकेशन एवं ग्राम</h3>
+    <p style="margin-bottom:10px;">पुवायाँ, शाहजहांपुर, उत्तर प्रदेश</p>
+    <a href="https://google.com" target="_blank" style="color:#144d0a; font-weight:bold;">Google Maps में खोलें →</a>
+  </div>
+</div>
+
+<div id="calc" class="sec">
+  <div class="card">
+    <h3>🧮 कैलकुलेटर</h3>
+    <input type="text" id="cBox" class="inp" readonly value="0" style="text-align:right; font-size:20px;" />
+    <div class="grid">
+      <button type="button" class="btn" onclick="ck('7')">7</button><button type="button" class="btn" onclick="ck('8')">8</button><button type="button" class="btn" onclick="ck('9')">9</button><button type="button" class="btn" onclick="ck('/')">÷</button>
+      <button type="button" class="btn" onclick="ck('4')">4</button><button type="button" class="btn" onclick="ck('5')">5</button><button type="button" class="btn" onclick="ck('6')">6</button><button type="button" class="btn" onclick="ck('*')">×</button>
+      <button type="button" class="btn" onclick="ck('1')">1</button><button type="button" class="btn" onclick="ck('2')">2</button><button type="button" class="btn" onclick="ck('3')">3</button><button type="button" class="btn" onclick="ck('-')">-</button>
+      <button type="button" class="btn" style="background:#dc2626;" onclick="cclr()">C</button><button type="button" class="btn" onclick="ck('0')">0</button><button type="button" class="btn" style="background:#0288d1;" onclick="ceq()">=</button><button type="button" class="btn" onclick="ck('+')">+</button>
+    </div>
+  </div>
+</div>
+
+<div id="rem" class="sec">
+  <div class="card">
+    <h3>⏰ नया रिमाइंडर</h3>
+    <input type="text" id="rTxt" class="inp" placeholder="जैसे: गन्ना पर्ची तौल" />
+    <input type="date" id="rDate" class="inp" />
+    <button type="button" class="btn" onclick="addRem()">सेव करें</button>
+    <div id="rList" style="margin-top:10px;"></div>
+  </div>
+</div>
+
+<div id="bak" class="sec">
+  <div class="card">
+    <h3>💾 डेटा बैकअप / रीस्टोर</h3>
+    <button type="button" class="btn" onclick="dlBak()">⬇ बैकअप डाउनलोड करें</button>
+    <input type="file" id="upBak" accept=".json" class="inp" style="margin-top:10px;" />
+    <button type="button" class="btn" style="background:#0288d1;" onclick="rsBak()">⬆ डेटा रीस्टोर करें</button>
+  </div>
+</div>
+
+<div id="term" class="sec">
+  <div style="background:#000; color:#22c55e; padding:12px; border-radius:10px; font-family:monospace;">
+    <div id="tOut" style="height:150px; overflow-y:auto; white-space:pre-wrap;">Termux Ready. Type: time, lock</div>
+    <input type="text" id="tIn" placeholder="$ कमांड लिखें..." style="width:100%; background:#111; color:#fff; border:1px solid #22c55e; padding:8px; margin-top:8px;" />
+    <button type="button" class="btn" onclick="runT()">Run</button>
+  </div>
+</div>
+
+<div id="set" class="sec">
+  <div class="card">
+    <h3>⚙️ पूरी जानकारी बदलें व जोड़ें</h3>
+    <input type="text" id="iN" class="inp" placeholder="किसान का नाम" />
+    <input type="text" id="iF" class="inp" placeholder="पिता का नाम" />
+    <input type="text" id="iV" class="inp" placeholder="ग्राम का नाम" />
+    <input type="text" id="iP" class="inp" placeholder="भुगतान राशि" />
+    <button type="button" class="btn" onclick="saveEg()">ई-गन्ना डेटा सेव करें</button>
+    <hr style="margin:12px 0;" />
+    <input type="text" id="iG" class="inp" placeholder="नया ग्राम जोड़ें" />
+    <input type="text" id="iD" class="inp" placeholder="गाटा विवरण" />
+    <button type="button" class="btn" style="background:#6b5300;" onclick="addG()">ग्राम जोड़ें</button>
+    <hr style="margin:12px 0;" />
+    <input type="tel" id="iPin" class="inp" placeholder="नया पिन (अभी: 1234)" />
+    <button type="button" class="btn" style="background:#dc2626;" onclick="savePin()">पिन बदलें</button>
+  </div>
+</div>
+
+<script>
+var pin = localStorage.getItem('p_pin') || '1234';
+function checkPin() {
+  var v = document.getElementById('pinIn').value.trim();
+  if (v === pin || v === '1234') {
+    document.getElementById('lock').style.display = 'none';
+    document.getElementById('err').style.display = 'none';
+  } else {
+    document.getElementById('err').style.display = 'block';
+  }
+}
+function lockNow() { document.getElementById('pinIn').value = ''; document.getElementById('lock').style.display = 'flex'; }
+function savePin() {
+  var p = document.getElementById('iPin').value.trim();
+  if (p) { pin = p; localStorage.setItem('p_pin', p); alert('पिन सेव हो गया!'); }
+}
+function go(id) {
+  var s = document.querySelectorAll('.sec');
+  for (var i = 0; i < s.length; i++) s[i].classList.remove('active');
+  document.getElementById(id).classList.add('active');
+}
+function searchWeb(type) {
+  var q = document.getElementById('webQ').value.trim();
+  if (!q) return alert('खोजने के लिए कुछ लिखें!');
+  var t = encodeURIComponent(q);
+  if (type === 'g') window.location.href = 'https://google.com' + t;
+  else if (type === 'y') window.location.href = 'https://youtube.com' + t;
+  else window.location.href = 'https://wikipedia.org' + t;
+}
+function startVoice() {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return alert('आपके ब्राउज़र में माइक उपलब्ध नहीं है।');
+  var rec = new SR();
+  rec.lang = 'hi-IN';
+  rec.onresult = function(e) { document.getElementById('webQ').value = e.results[0][0].transcript; };
+  rec.start();
+}
+function filterApp() {
+  var q = document.getElementById('srch').value.toLowerCase();
+  var a = document.querySelectorAll('.app');
+  for (var i = 0; i < a.length; i++) a[i].style.display = a[i].getAttribute('data-n').toLowerCase().indexOf(q) > -1 ? 'block' : 'none';
+}
+function saveEg() {
+  var d = { n: document.getElementById('iN').value || 'SARVESH KUMAR', f: document.getElementById('iF').value || 'OM PRAKASH', v: document.getElementById('iV').value || 'टेहरी ढुकरी', p: document.getElementById('iP').value || '₹ 88,985' };
+  localStorage.setItem('p_eg', JSON.stringify(d)); loadEg(); alert('सेव हो गया!');
+}
+function loadEg() {
+  var d = JSON.parse(localStorage.getItem('p_eg') || 'null');
+  if (!d) return;
+  document.getElementById('vN').innerText = d.n; document.getElementById('vF').innerText = d.f;
+  document.getElementById('vV').innerText = d.v; document.getElementById('vP').innerText = d.p;
+}
+var grams = JSON.parse(localStorage.getItem('p_gr') || 'null') || [{ g: 'टेहरी ढुकरी - 133034', d: 'गाटा 79 सुरक्षित' }, { g: 'उमरसड़ा', d: 'उपलब्ध' }];
+function renderG() {
+  var s = document.getElementById('gSel'); s.innerHTML = '';
+  for (var i = 0; i < grams.length; i++) { var o = document.createElement('option'); o.value = i; o.innerText = grams[i].g; s.appendChild(o); }
+}
+function addG() {
+  var g = document.getElementById('iG').value.trim(); var d = document.getElementById('iD').value.trim();
+  if (g) { grams.push({ g: g, d: d || 'उपलब्ध' }); localStorage.setItem('p_gr', JSON.stringify(grams)); renderG(); alert('ग्राम जुड़ गया!'); }
+}
+function showLand() {
+  var i = document.getElementById('gSel').value; var gt = document.getElementById('gata').value;
+  document.getElementById('lOut').innerText = 'ग्राम: ' + grams[i].g + ' | गाटा: ' + gt + ' | ' + grams[i].d;
+}
+function askAi() {
+  var q = document.getElementById('aiIn').value.trim();
+  if (q) document.getElementById('aiOut').innerText = 'सवाल: ' + q + '\nउत्तर: आपकी जानकारी सुरक्षित है।';
+}
+var cs = '';
+function ck(x) { cs += x; document.getElementById('cBox').value = cs; }
+function cclr() { cs = ''; document.getElementById('cBox').value = '0'; }
+function ceq() { try { cs = String(Function('return (' + cs + ')')()); document.getElementById('cBox').value = cs; } catch (e) { cs = ''; } }
+var rems = JSON.parse(localStorage.getItem('p_rm') || '[]');
+function renderR() {
+  var b = document.getElementById('rList'); b.innerHTML = '';
+  var today = new Date().toISOString().split('T')[0]; var due = [];
+  for (var i = 0; i < rems.length; i++) {
+    if (rems[i].d <= today) due.push(rems[i].t);
+    var p = document.createElement('p'); p.innerText = '🔔 ' + rems[i].t + ' (' + rems[i].d + ')'; b.appendChild(p);
+  }
+  var al = document.getElementById('dueAlert');
+  if (due.length) { al.style.display = 'block'; al.innerText = '⏰ आज का रिमाइंडर: ' + due.join(', '); }
+}
+function addRem() {
+  var t = document.getElementById('rTxt').value.trim(); var d = document.getElementById('rDate').value;
+  if (t && d) { rems.push({ t: t, d: d }); localStorage.setItem('p_rm', JSON.stringify(rems)); renderR(); alert('सेव हो गया!'); }
+}
+function dlBak() {
+  var obj = { eg: localStorage.getItem('p_eg'), gr: localStorage.getItem('p_gr'), rm: localStorage.getItem('p_rm') };
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj)], { type: 'application/json' })); a.download = 'portal_backup.json'; a.click();
+}
+function rsBak() {
+  var f = document.getElementById('upBak').files[0]; if (!f) return alert('फ़ाइल चुनें!');
+  var r = new FileReader(); r.onload = function(e) {
+    var d = JSON.parse(e.target.result);
+function rsBak() {
+  var f = document.getElementById('upBak').files[0]; if (!f) return alert('फ़ाइल चुनें!');
+  var r = new FileReader(); r.onload = function(e) {
+    var d = JSON.parse(e.target.result);
+    if (d.eg) localStorage.setItem('p_eg', d.eg);
+    if (d.gr) localStorage.setItem('p_gr', d.gr);
+    if (d.rm) localStorage.setItem('p_rm', d.rm);
+    alert('रीस्टोर हो गया!'); location.reload();
+  }; r.readAsText(f);
+}
+function runT() {
+  var v = document.getElementById('tIn').value.trim(); var o = document.getElementById('tOut');
+  o.innerText += '\n$ ' + v + '\n';
+  if (v === 'time') o.innerText += new Date().toLocaleString() + '\n';
+  else if (v === 'lock') lockNow();
+  else o.innerText += 'Done: ' + v + '\n';
+  document.getElementById('tIn').value = '';
+}
+loadEg(); renderG(); renderR();
+</script>
+</body>
+</html>
