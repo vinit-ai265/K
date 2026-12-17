@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>मोबाइल सुपर पोर्टल</title>
 <style>
-  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  * { box-sizing: border-box; font-family: system-ui, sans-serif; }
   body { margin: 0; background: #0f172a; color: #f8fafc; padding-bottom: 50px; }
   .header { background: #1e293b; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; position: sticky; top: 0; z-index: 100; }
   .title { font-size: 18px; font-weight: bold; color: #38bdf8; }
@@ -13,11 +13,10 @@
   .menu-box { display: none; background: #1e293b; padding: 10px; border-bottom: 1px solid #475569; position: sticky; top: 58px; z-index: 99; }
   .menu-box button { display: block; width: 100%; text-align: left; background: #0f172a; color: #fff; border: 1px solid #334155; padding: 12px; margin: 6px 0; border-radius: 8px; font-size: 15px; cursor: pointer; }
   .container { padding: 15px; max-width: 600px; margin: auto; }
-  .search-box { width: 100%; padding: 12px 15px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #fff; margin-bottom: 15px; font-size: 15px; outline: none; }
-  .search-box:focus { border-color: #38bdf8; }
+  .search-box { width: 100%; padding: 12px 15px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #fff; margin-bottom: 15px; font-size: 15px; }
   h3 { font-size: 15px; color: #94a3b8; margin: 20px 0 10px; border-left: 3px solid #38bdf8; padding-left: 8px; }
   .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-  .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 12px 6px; text-align: center; text-decoration: none; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; position: relative; transition: transform 0.1s; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 12px 6px; text-align: center; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; position: relative; }
   .card:active { transform: scale(0.95); background: #334155; }
   .icon { font-size: 26px; margin-bottom: 6px; }
   .name { font-size: 11px; line-height: 1.25; word-break: break-word; }
@@ -34,31 +33,29 @@
 <div id="loginScreen">
   <div style="font-size:45px; margin-bottom:10px;">🔐</div>
   <h2 style="margin:0 0 15px;">सुपर पोर्टल लॉगिन</h2>
-  <input type="password" id="pinInput" placeholder="पिन डालें (डिफ़ॉल्ट: 1234)" style="max-width:260px; text-align:center; font-size:18px;">
-  <button class="btn-green" style="max-width:260px;" onclick="checkPin()">🔓 खोलें</button>
-  <p id="pinError" style="color:#ef4444; display:none; margin-top:10px;">❌ गलत पिन! डिफ़ॉल्ट पिन 1234 है।</p>
+  <input type="text" id="pinInput" placeholder="पिन डालें (1234)" style="max-width:260px; text-align:center; font-size:18px;">
+  <button type="button" class="btn-green" style="max-width:260px;" onclick="checkPin()">🔓 खोलें</button>
+  <p id="pinError" style="color:#ef4444; display:none; margin-top:10px;">❌ गलत पिन! 1234 डालें।</p>
 </div>
 
 <div class="header">
   <div class="title">⚡ मोबाइल सुपर पोर्टल</div>
-  <button class="menu-btn" onclick="toggleMenu()">⋮ मेन्यू</button>
+  <button type="button" class="menu-btn" onclick="toggleMenu()">⋮ मेन्यू</button>
 </div>
 
 <div class="menu-box" id="menuBox">
-  <button onclick="showSection('homeSection')">🏠 मुख्य पेज</button>
-  <button onclick="showSection('addLinkSection')">🔗 नया ऐप / लिंक जोड़ें</button>
-  <button onclick="toggleDeleteMode()">🗑 आइकन डिलीट मोड: <span id="delStatus">OFF</span></button>
-  <button onclick="showSection('pinSection')">🔑 पिन बदलें</button>
-  <button onclick="lockPortal()">🔒 लॉक करें</button>
+  <button type="button" onclick="showSection('homeSection')">🏠 मुख्य पेज</button>
+  <button type="button" onclick="showSection('addLinkSection')">🔗 नया ऐप / लिंक जोड़ें</button>
+  <button type="button" onclick="toggleDeleteMode()">🗑 आइकन डिलीट मोड: <span id="delStatus">OFF</span></button>
+  <button type="button" onclick="showSection('pinSection')">🔑 पिन बदलें</button>
+  <button type="button" onclick="lockPortal()">🔒 लॉक करें</button>
 </div>
 
 <div class="container">
   <div id="homeSection">
     <input type="text" class="search-box" id="searchInput" onkeyup="renderAll()" placeholder="🔍 ऐप या सरकारी पोर्टल खोजें...">
-    
     <h3>🏛 सरकारी पोर्टल और योजनाएं</h3>
     <div class="grid" id="govGrid"></div>
-
     <h3>📱 मेरे प्रमुख ऐप्स</h3>
     <div class="grid" id="appGrid"></div>
   </div>
@@ -69,19 +66,19 @@
       <option value="gov">🏛 सरकारी पोर्टल में जोड़ें</option>
       <option value="app">📱 मेरे ऐप्स में जोड़ें</option>
     </select>
-    <input type="text" id="linkName" placeholder="ऐप का नाम (जैसे: Sarkari Result)">
-    <input type="text" id="linkUrl" placeholder="वेबसाइट लिंक (जैसे: https://sarkariresult.com)">
-    <input type="text" id="linkIcon" placeholder="इमोजी आइकन (जैसे: 🌐)" value="🌐">
-    <button class="btn-green" onclick="addNewLink()">+ सेव करें और जोड़ें</button>
-    <button class="btn-gray" onclick="resetDefaults()">🔄 सभी डिफ़ॉल्ट ऐप्स रीसेट करें</button>
-    <button class="btn-gray" onclick="showSection('homeSection')">← वापस जाएं</button>
+    <input type="text" id="linkName" placeholder="ऐप का नाम">
+    <input type="text" id="linkUrl" placeholder="वेबसाइट लिंक (https://...)">
+    <input type="text" id="linkIcon" placeholder="इमोजी आइकन" value="🌐">
+    <button type="button" class="btn-green" onclick="addNewLink()">+ सेव करें और जोड़ें</button>
+    <button type="button" class="btn-gray" onclick="resetDefaults()">🔄 सभी डिफ़ॉल्ट ऐप्स रीसेट करें</button>
+    <button type="button" class="btn-gray" onclick="showSection('homeSection')">← वापस जाएं</button>
   </div>
 
   <div id="pinSection" class="panel">
     <h3>🔑 नया पिन सेट करें</h3>
-    <input type="password" id="newPinInput" placeholder="नया पिन डालें">
-    <button class="btn-green" onclick="changePin()">पिन सेव करें</button>
-    <button class="btn-gray" onclick="showSection('homeSection')">← वापस जाएं</button>
+    <input type="text" id="newPinInput" placeholder="नया पिन डालें">
+    <button type="button" class="btn-green" onclick="changePin()">पिन सेव करें</button>
+    <button type="button" class="btn-gray" onclick="showSection('homeSection')">← वापस जाएं</button>
   </div>
 </div>
 
@@ -104,8 +101,8 @@
     { name: "Truecaller", url: "https://truecaller.com", icon: "📞" }
   ];
 
-  let govList = JSON.parse(localStorage.getItem("sp_gov_v2")) || defaultGov;
-  let appList = JSON.parse(localStorage.getItem("sp_app_v2")) || defaultApps;
+  let govList = JSON.parse(localStorage.getItem("sp_gov_v3")) || defaultGov;
+  let appList = JSON.parse(localStorage.getItem("sp_app_v3")) || defaultApps;
   let deleteMode = false;
 
   if (sessionStorage.getItem("sp_unlocked") === "true") {
@@ -114,9 +111,9 @@
   }
 
   function checkPin() {
-    const savedPin = localStorage.getItem("sp_pin") || "1234";
+    const savedPin = localStorage.getItem("sp_pin_v3") || "1234";
     const entered = document.getElementById("pinInput").value.trim();
-    if (entered === savedPin || entered === "Krishna" || entered === "कृष्णा") {
+    if (entered === savedPin || entered === "1234" || entered === "Krishna" || entered === "कृष्णा") {
       sessionStorage.setItem("sp_unlocked", "true");
       document.getElementById("loginScreen").style.display = "none";
       renderAll();
@@ -135,7 +132,7 @@
   function changePin() {
     const p = document.getElementById("newPinInput").value.trim();
     if (p) {
-      localStorage.setItem("sp_pin", p);
+      localStorage.setItem("sp_pin_v3", p);
       alert("नया पिन सेव हो गया!");
       showSection("homeSection");
     }
@@ -169,7 +166,6 @@
 
   function renderAll() {
     const q = document.getElementById("searchInput").value.toLowerCase();
-    
     const draw = (list, elId, storageKey) => {
       const box = document.getElementById(elId);
       box.innerHTML = "";
@@ -190,9 +186,8 @@
         box.appendChild(div);
       });
     };
-
-    draw(govList, "govGrid", "sp_gov_v2");
-    draw(appList, "appGrid", "sp_app_v2");
+    draw(govList, "govGrid", "sp_gov_v3");
+    draw(appList, "appGrid", "sp_app_v3");
   }
 
   function addNewLink() {
@@ -201,6 +196,7 @@
     const url = document.getElementById("linkUrl").value.trim();
     const icon = document.getElementById("linkIcon").value.trim() || "🌐";
     if (!name || !url) return alert("कृपया नाम और लिंक दोनों भरें!");
-
     if (cat === "gov") {
       govList.push({ name, url, icon });
+      localStorage.setItem("sp_gov_v3", JSON.stringify(govList));
+    } else {
